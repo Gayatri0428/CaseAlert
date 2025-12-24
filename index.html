@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Police Case Tracker | Dark Mode</title>
+    <style>
+        /* CSS STYLES - DARK THEME */
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --text-dim: #94a3b8;
+            --accent: #3b82f6;
+            --pending: #f59e0b;
+            --deadline: #ef4444;
+            --completed: #10b981;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Login Page Styling */
+        .page { min-height: 100vh; width: 100%; display: flex; flex-direction: column; }
+        .login-container {
+            margin: auto;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            width: 350px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Dashboard Styling */
+        header {
+            padding: 1.5rem 5%;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Horizontal Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 2rem 5%;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            flex: 1;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, border 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .stat-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        .stat-card h2 { margin: 0; font-size: 2rem; }
+        .stat-card p { margin: 5px 0 0; color: var(--text-dim); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+
+        .total { border-bottom: 4px solid var(--accent); }
+        .pending { border-bottom: 4px solid var(--pending); }
+        .deadline { border-bottom: 4px solid var(--deadline); }
+        .completed { border-bottom: 4px solid var(--completed); }
+
+        /* Case Information List */
+        .case-section { padding: 0 5% 5rem; }
+        .case-card {
+            background: var(--card-bg);
+            margin-bottom: 1rem;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 5px solid var(--accent);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .case-card.pending { border-left-color: var(--pending); }
+        .case-card.deadline { border-left-color: var(--deadline); }
+        .case-card.completed { border-left-color: var(--completed); }
+
+        /* Floating Plus Button */
+        .add-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: none;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <section id="login-page" class="page">
+        <div class="login-container">
+            <h2 style="text-align: center;">CaseAlert</h2>
+            <form onsubmit="handleLogin(event)">
+                <label>Email ID</label>
+                <input type="email" id="email" placeholder="officer@gmail.com" pattern=".+@gmail\.com" required>
+                <label>Password</label>
+                <input type="password" required>
+                <button type="submit" class="btn-login">Sign In</button>
+                <p style="text-align: center; font-size: 0.8rem; color: var(--text-dim); cursor: pointer;" onclick="alert('Reset link sent to Gmail.')">Forgot Password?</p>
+            </form>
+        </div>
+    </section>
+
+    <section id="dashboard-page" class="page" style="display:none;">
+        <header>
+            <h3>Officer Dashboard</h3>
+            <button onclick="location.reload()" style="background:none; border:1px solid #334155; color:white; padding:5px 10px; border-radius:4px; cursor:pointer;">Logout</button>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat-card total" onclick="renderCases('All')">
+                <h2 id="num-total">0</h2>
+                <p>Total Cases</p>
+            </div>
+            <div class="stat-card pending" onclick="renderCases('Pending')">
+                <h2 id="num-pending">0</h2>
+                <p>Pending</p>
+            </div>
+            <div class="stat-card deadline" onclick="renderCases('Deadline')">
+                <h2 id="num-deadline">0</h2>
+                <p>Deadlines</p>
+            </div>
+            <div class="stat-card completed" onclick="renderCases('Completed')">
+                <h2 id="num-completed">0</h2>
+                <p>Completed</p>
+            </div>
+        </div>
+
+        <div class="case-section">
+            <h3 id="view-title">All Case Records</h3>
+            <div id="case-display"></div>
+        </div>
+
+        <button class="add-btn" onclick="addNewCase()">+</button>
+    </section>
+
+    <script>
+        // Initial Sample Data
+        let cases = [
+            { id: "POL-771", status: "Pending", title: "Retail Robbery", filed: "2025-12-01", deadline: "2026-01-15", desc: "Investigation of shoplifting incident at Downtown Mall." ,assignedto:"m.s.ravi"},
+            { id: "POL-882", status: "Deadline", title: "Cyber Fraud", filed: "2025-11-20", deadline: "2025-12-26", desc: "Urgent: Filing of charge sheet required within 48 hours.",assignedto:"k.v.raju" },
+            { id: "POL-445", status: "Completed", title: "Traffic Incident", filed: "2025-10-10", completed: "2025-12-05", desc: "Case resolved. Fine of $500 processed.",assignedto:"d.d.ramu" },
+            { id: "POL-990", status: "Pending", title: "Missing Property", filed: "2025-12-20", deadline: "2026-02-10", desc: "Reported missing jewelry from residence.",assignedto:"m.rajesh" }
+        ];
+
+        function handleLogin(e) {
+            e.preventDefault();
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('dashboard-page').style.display = 'flex';
+            updateCounts();
+            renderCases('All');
+        }
+
+        function updateCounts() {
+            document.getElementById('num-total').innerText = cases.length;
+            document.getElementById('num-pending').innerText = cases.filter(c => c.status === 'Pending').length;
+            document.getElementById('num-deadline').innerText = cases.filter(c => c.status === 'Deadline').length;
+            document.getElementById('num-completed').innerText = cases.filter(c => c.status === 'Completed').length;
+        }
+
+        function renderCases(filter) {
+            const display = document.getElementById('case-display');
+            document.getElementById('view-title').innerText = filter + " Cases";
+            
+            const filteredData = filter === 'All' ? cases : cases.filter(c => c.status === filter);
+            
+            display.innerHTML = filteredData.map(c => `
+                <div class="case-card ${c.status.toLowerCase()}">
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="font-weight:bold; color:var(--accent)">${c.id}</span>
+                        <span style="font-size:0.8rem; background:#0f172a; padding:2px 8px; border-radius:10px;">${c.status}</span>
+                    </div>
+                    <h4 style="margin:10px 0;">${c.title}</h4>
+                    <p style="font-size:0.9rem; color:var(--text-dim); line-height:1.4;">${c.desc}</p>
+                    <hr style="border:0; border-top:1px solid #334155; margin:10px 0;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+                        <span>Filed: ${c.filed}</span>
+                        <span>${c.status === 'Completed' ? 'Closed: ' + c.completed : 'Target: ' + c.deadline}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addNewCase() {
+            const id = "POL-" + Math.floor(Math.random() * 999);
+            const newCase = { 
+                id: id, 
+                status: "Pending", 
+                title: "New Unassigned Case", 
+                filed: new Date().toISOString().split('T')[0], 
+                deadline: "2026-03-01", 
+                desc: "Newly added case record awaiting detailed officer notes."
+                
+            };
+            cases.push(newCase);
+            updateCounts();
+            renderCases('All');
+            alert("New Case Created: " + id);
+        }
+    </script>
+</body>
+</html>
+
